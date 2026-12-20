@@ -1,0 +1,9 @@
+# Example unit (adjust paths for your board)
+[Unit]
+Description=NPU photo tagger (YOLOv5 on the A733 NPU)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/bin/npu-tagger.py
+Nice=10
+MemoryMax=512M
