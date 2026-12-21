@@ -48,22 +48,22 @@ def handle(m, send, api):
         files = _q("SELECT COUNT(*), COALESCE(SUM(ok), 0) FROM files")
         rows = _q("SELECT label, COUNT(*) FROM tags GROUP BY label ORDER BY 2 DESC LIMIT 30")
         n, ok = files[0] if files else (0, 0)
-        body = "\n".join(f"{c:>5}  {html.escape(l)}" for l, c in rows) or "(තාම tags නෑ)"
-        send(f"🧠 <b>NPU photo tags</b>\nScan කළ photos: {n} (OK {ok})\n<pre>{body}</pre>\n"
-             f"හොයන්න: <code>/find dog</code>")
+        body = "\n".join(f"{c:>5}  {html.escape(l)}" for l, c in rows) or "(no tags yet)"
+        send(f"🧠 <b>NPU photo tags</b>\nPhotos scanned: {n} (OK {ok})\n<pre>{body}</pre>\n"
+             f"Search: <code>/find dog</code>")
         return True
     if cmd == "/find":
         label = " ".join(words[1:]).lower().strip()
         if not label:
-            send("භාවිතය: <code>/find dog</code>  ·  තියෙන tags බලන්න: /tags")
+            send("Usage: <code>/find dog</code>  ·  See available tags: /tags")
             return True
         total = _q("SELECT COUNT(*) FROM tags WHERE label=?", (label,))[0][0] if os.path.exists(DB) else 0
         rows = _q("SELECT path, score FROM tags WHERE label=? ORDER BY score DESC LIMIT 15", (label,))
         if not rows:
-            send(f"'{html.escape(label)}' තියෙන photos හම්බුනේ නෑ. /tags බලන්න.")
+            send(f"'{html.escape(label)}': no matching photos found. See /tags.")
             return True
         lines = "\n".join(f"{s:>3}%  {html.escape(os.path.relpath(p, DATA))}" for p, s in rows)
-        send(f"🔎 <b>{html.escape(label)}</b>: photos {total}ක් (හොඳම 15)\n<pre>{lines}</pre>")
+        send(f"🔎 <b>{html.escape(label)}</b>: {total} photos (top 15)\n<pre>{lines}</pre>")
         sent = 0
         for p, s in rows:
             if sent >= 3:
